@@ -13,6 +13,7 @@ cd "$SLURM_SUBMIT_DIR"
 export TIKTOKEN_ENCODINGS_BASE="$PWD/models/encodings" HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1 PYTHONUNBUFFERED=1 LANGSMITH_TRACING=false
 PORT=$((20000 + SLURM_JOB_ID % 20000))
 hostname; date
+[ -e data/undercount.duckdb ] || .venv/bin/python -m undercount.frozen load || exit 1 # login nodes may be too old for DuckDB
 "$VLLM" -m vllm.entrypoints.openai.api_server --model "$MODEL" --served-model-name "$NAME" --host 127.0.0.1 --port $PORT \
   --max-model-len 32768 --gpu-memory-utilization 0.92 $EXTRA > logs/server-$SLURM_JOB_ID.log 2>&1 &
 SERVER=$!

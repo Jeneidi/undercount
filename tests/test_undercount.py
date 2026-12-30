@@ -34,11 +34,18 @@ def compare(*claims):
 
 
 @pytest.mark.parametrize("sql", ["drop table postings", "select 1; select 2", "select * from secret", "select * from read_csv('/etc/hosts')",
-                                 "copy postings to '/tmp/x.csv'", "attach '/tmp/x.db'", "set threads = 9", "not sql",
+                                 "copy postings to '/tmp/x.csv'", "attach '/tmp/x.db'", "select * from pragma_table_info('secret')", "select * from pragma_storage_info('secret')",
+                                 "select * from duckdb_tables()", "select * from sqlite_master", "select * from query('select * from secret')",
+                                 'select * from "query_table"(\'secret\')', "set threads = 9", "not sql",
                                  "select count(*) from range(1000000) a, range(1000000) b"])
 def test_database_refuses(db, sql):
     with pytest.raises(QueryError):
         db.query(sql)
+
+
+def test_database_cannot_reach_a_hidden_table_through_its_own_file(db, tmp_path):
+    with pytest.raises(QueryError):
+        db.query(f"select * from read_duckdb('{tmp_path}/t.duckdb', table_name='secret')")
 
 
 def test_database_reads_and_truncates(db):
@@ -112,7 +119,7 @@ def test_history_tracks_closures_and_survives_a_failed_board(tmp_path):
             con.executemany("insert into postings values (?, ?, date '2026-01-01')", rows)
         return path
 
-    h = tmp_path / "h.parquet"
+    h = tmp_path / "it's.parquet"
     assert update(day("d1", [("1", "a"), ("2", "a"), ("3", "b")]), h, "2026-12-30") == (3, 0)
     assert update(day("d2", [("1", "a"), ("4", "a")]), h, "2026-12-31") == (4, 1)  # 2 closed, board b did not load
-    assert duckdb.execute(f"select first_seen::text, last_seen::text from '{h}' where posting_id = '1'").fetchone() == ("2026-12-30", "2026-12-31")
+    assert duckdb.execute(f"select first_seen::text, last_seen::text from '{str(h).replace(chr(39), chr(39) * 2)}' where posting_id = '1'").fetchone() == ("2026-12-30", "2026-12-31")

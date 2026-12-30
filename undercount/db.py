@@ -1,6 +1,7 @@
 """Read-only SQL access. Every query an agent writes goes through here."""
 from __future__ import annotations
 
+import re
 import threading
 from pathlib import Path
 
@@ -10,6 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DICTIONARY = (Path(__file__).parent / "dictionary.md").read_text()
 SHORT = (Path(__file__).parent / "dictionary_short.md").read_text()
 TABLES = {"postings", "posting_skills", "companies"}
+# Functions that read files, other databases or the catalog. DuckDB does not list them as tables, so the table check misses them.
+BLOCKED = re.compile(r"\b(read_\w+|\w*_scan|scan_\w+|pragma_\w+|duckdb_\w+|parquet_\w+|sniff_\w+|glob|query|query_table)\W*\(|\bsqlite_\w+", re.I)
 
 
 class QueryError(Exception):
@@ -33,6 +36,8 @@ class Database:
             raise QueryError(str(e)[:600]) from None
         if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
             raise QueryError("Send exactly one SELECT statement.")
+        if found := BLOCKED.search(sql):
+            raise QueryError(f"Not allowed: {found.group(0).strip('( ')}. Query the three tables only.")
         cur = self.con.cursor()
         try:
             used = {t.lower().split(".")[-1] for t in cur.get_table_names(sql)}
