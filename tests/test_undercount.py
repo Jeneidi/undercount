@@ -64,6 +64,16 @@ def test_loop_answers(db):
     assert s["final"]["value"] == 40 and s["queries"][0]["result"].endswith("40")
 
 
+def test_loop_with_native_tool_calls(db):
+    class Tools(GenericFakeChatModel):
+        def bind_tools(self, tools, **kw):
+            return self
+
+    call = AIMessage("", tool_calls=[{"name": "run_query", "args": {"sql": QUERY["sql"]}, "id": "c1"}])
+    s = answer(build(Tools(messages=iter([call, AIMessage(json.dumps(ANSWER)), AIMessage(json.dumps(compare()))])), db, "audit", tools=True), "?")
+    assert s["final"]["value"] == 40 and s["queries"][0]["result"].endswith("40") and s["messages"][2].tool_call_id == "c1"
+
+
 def test_bad_reply_is_retried_then_fails(db):
     assert answer(build(fake("hm", ANSWER), db, "loop"), "?")["final"]["value"] == 40
     assert answer(build(fake("hm", "hm", "hm"), db, "loop"), "?")["final"]["action"] == "failed"

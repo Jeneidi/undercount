@@ -20,6 +20,7 @@ def main() -> None:
     a.add_argument("--base-url", default="http://127.0.0.1:8000/v1", help="any server with an OpenAI-style API, such as vLLM or Ollama")
     a.add_argument("--api-key", default="local")
     a.add_argument("--arm", default="audit", choices=ARMS)
+    a.add_argument("--json-queries", action="store_true", help="for models without tool calling: queries as JSON text")
     a.add_argument("--resume", metavar="THREAD", help="carry on a run that was cut off")
     o = a.parse_args()
     if not o.question and not o.resume:
@@ -28,7 +29,7 @@ def main() -> None:
     store = Path(ROOT / "data/threads.sqlite")
     model = ChatOpenAI(model=o.model, base_url=o.base_url, api_key=o.api_key, temperature=0, max_tokens=8000, timeout=600, max_retries=3)
     with sqlite3.connect(store, check_same_thread=False) as con:
-        graph = build(model, Database(), o.arm, SqliteSaver(con))
+        graph = build(model, Database(), o.arm, SqliteSaver(con), tools=not o.json_queries)
         config = {"recursion_limit": 80, "configurable": {"thread_id": thread}}
         print(f"thread {thread}")
         for step in graph.stream(None if o.resume else {"question": o.question}, config, stream_mode="updates"):

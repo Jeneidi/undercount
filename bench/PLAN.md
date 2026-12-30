@@ -71,4 +71,5 @@ Also reported: right values on answerable questions, share of the others caught,
 
 ## Changes after freezing
 
-None yet.
+1. **Database guard.** A security scan found that DuckDB functions such as `read_duckdb` could reach tables outside the three allowed ones. They are now blocked. No query in the runs made before the fix used one, so those runs stand.
+2. **`gpt-oss-20b` was run a second time, with its own tool calls.** I made a mistake in the order of work: its practice run had used a damaged copy of the database, and I went on to the test without repeating it. In the test, it answered over half of the easy questions without running a single query, because it expects to call tools through the API and this project asked for queries as JSON text. I added native tool calls for the analyst (`--tools`), tried them on practice questions only, and ran every arm again. Prompts are otherwise the same. This was decided after seeing the first results, in which the audit did worse than the other arms with short notes. Both runs are published: the first in `results/first-run`, the second in `results`. The Haiku runs do not use `--tools` and were not repeated.

@@ -15,7 +15,7 @@ PORT=$((20000 + SLURM_JOB_ID % 20000))
 hostname; date
 [ -e data/undercount.duckdb ] || .venv/bin/python -m undercount.frozen load || exit 1 # login nodes may be too old for DuckDB
 "$VLLM" -m vllm.entrypoints.openai.api_server --model "$MODEL" --served-model-name "$NAME" --host 127.0.0.1 --port $PORT \
-  --max-model-len 32768 --gpu-memory-utilization 0.92 $EXTRA > logs/server-$SLURM_JOB_ID.log 2>&1 &
+  --enable-auto-tool-choice --tool-call-parser ${PARSER:-openai} --max-model-len 32768 --gpu-memory-utilization 0.92 $EXTRA > logs/server-$SLURM_JOB_ID.log 2>&1 &
 SERVER=$!
 until curl -sf http://127.0.0.1:$PORT/health > /dev/null; do
   kill -0 $SERVER 2>/dev/null || { echo "server died"; tail -40 logs/server-$SLURM_JOB_ID.log; exit 1; }

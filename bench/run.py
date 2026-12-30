@@ -26,6 +26,7 @@ def main() -> None:
     a.add_argument("--arms", nargs="+", default=list(ARMS), choices=ARMS)
     a.add_argument("--split", default="dev", choices=["dev", "test"])
     a.add_argument("--notes", default="full", choices=["full", "short"], help="which data dictionary the agents get")
+    a.add_argument("--tools", action="store_true", help="run queries through the model's own tool format, not JSON text")
     a.add_argument("--repeats", type=int, default=1)
     a.add_argument("--workers", type=int, default=16)
     a.add_argument("--out", required=True)
@@ -43,7 +44,7 @@ def main() -> None:
         model = ClaudeCLI(model=o.model) if o.model.startswith("claude-") else ChatOpenAI(model=o.model, base_url=o.base_url, api_key="local", temperature=0.7, seed=repeat, max_tokens=8000, timeout=600, max_retries=3, **extra)
         start = time.time()
         try:
-            s = answer(build(model, db, arm, notes=SHORT if o.notes == "short" else DICTIONARY), q["question"])
+            s = answer(build(model, db, arm, notes=SHORT if o.notes == "short" else DICTIONARY, tools=o.tools), q["question"])
         except Exception:  # an outside failure (server gone): not written, so the next start runs it again
             traceback.print_exc()
             return False

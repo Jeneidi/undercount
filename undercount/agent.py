@@ -18,7 +18,7 @@ import re
 from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.types import Send
@@ -41,6 +41,12 @@ If these tables cannot answer the question: {{"action": "cannot_answer", "explan
 The value is copied into a report without the explanation. So it has to be right for the question exactly as asked. When the closest number you can get is not that, use cannot_answer and put the number in the explanation.
 
 Give percentages as numbers from 0 to 100. Give names exactly as they appear in the tables."""
+
+AS_TEXT = 'To run a query: {"action": "query", "sql": "one SELECT statement"}'
+AS_TOOL = "To run a query, call the run_query tool. It is connected to the database. Otherwise reply with one of these."
+RUN_QUERY = {"type": "function", "function": {
+    "name": "run_query", "description": "Run one SELECT statement on the database and get the result.",
+    "parameters": {"type": "object", "properties": {"sql": {"type": "string"}}, "required": ["sql"]}}}
 
 WARNING = """
 
@@ -103,6 +109,14 @@ def parse(text: str) -> dict:
     return found
 
 
+def wanted_sql(m: AnyMessage) -> str | None:
+    """The query a reply asks for, whether it came as a tool call or as JSON text."""
+    if not isinstance(m, AIMessage):
+        return None
+    out = {"action": "query"} | m.tool_calls[0]["args"] if m.tool_calls else parse(str(m.text))
+    return str(out["sql"]) if out.get("action") == "query" else None
+
+
 def spent(reply: AIMessage, step: str) -> dict:
     u = reply.usage_metadata or {}
     return {"step": step, "in": u.get("input_tokens", 0), "out": u.get("output_tokens", 0)}
@@ -114,18 +128,24 @@ def squash(s: str) -> str:
 
 
 def build(model: BaseChatModel, db: Database, arm: Literal["loop", "warned", "recheck", "audit"], checkpointer: Any = None,
-          notes: str = DICTIONARY):
+          notes: str = DICTIONARY, tools: bool = False):
+    """`tools`: let the analyst call run_query through the model's own tool format. Some models need it."""
     if arm not in ARMS:
         raise ValueError(f"unknown arm {arm!r}")
-    system = SystemMessage(ANALYST.replace(NOTES, notes) + ("" if arm == "loop" else WARNING))
+    assert AS_TEXT in ANALYST
+    system = SystemMessage(ANALYST.replace(AS_TEXT, AS_TOOL if tools else AS_TEXT).replace(NOTES, notes) + ("" if arm == "loop" else WARNING))
     source = squash(notes)
+
+    analyst_model = model.bind_tools([RUN_QUERY]) if tools else model
 
     def ask(prompt: list[AnyMessage], step: str, valid) -> tuple[dict, list[dict]]:
         """One structured reply, with two more tries if it is malformed."""
         usage = []
         for _ in range(3):
-            reply = model.invoke(prompt)
+            reply = (analyst_model if step == "analyst" else model).invoke(prompt)
             usage.append(spent(reply, step))
+            if reply.tool_calls and isinstance(reply.tool_calls[0]["args"].get("sql"), str):
+                return {"action": "query", "sql": reply.tool_calls[0]["args"]["sql"], "call": reply.tool_calls[0]}, usage
             try:
                 out = parse(str(reply.text))
                 if valid(out):
@@ -143,24 +163,26 @@ def build(model: BaseChatModel, db: Database, arm: Literal["loop", "warned", "re
         new = [] if s.get("messages") else history
         if not out:
             return {"messages": new, "usage": usage, "draft": s.get("draft") or {"action": "failed", "explanation": "no usable reply"}}
-        update: dict = {"messages": [*new, AIMessage(json.dumps(out))], "usage": usage}
+        call = out.pop("call", None)
+        said = AIMessage("", tool_calls=[call]) if call else AIMessage(json.dumps(out))
+        update: dict = {"messages": [*new, said], "usage": usage}
         if out["action"] != "query":
             update["draft"] = out
         return update
 
     def run_sql(s: State) -> dict:
-        sql = parse(str(s["messages"][-1].text))["sql"]
+        asked = s["messages"][-1]
+        sql = wanted_sql(asked)
         try:
             result = db.query(sql)
         except QueryError as e:
             result = f"Error: {e}"
         left = MAX_QUERIES * (1 + s.get("reviews", 0)) - len(s.get("queries", [])) - 1
         note = f"\n\n({left} queries left)" if left > 0 else "\n\n(No queries left. Reply with answer or cannot_answer.)"
-        return {"queries": [{"sql": sql, "result": result}], "messages": [HumanMessage(result + note)]}
+        return {"queries": [{"sql": sql, "result": result}], "messages": [ToolMessage(result + note, tool_call_id=asked.tool_calls[0]["id"]) if asked.tool_calls else HumanMessage(result + note)]}
 
     def after_analyst(s: State) -> str:
-        last = s["messages"][-1]
-        if isinstance(last, AIMessage) and parse(str(last.text)).get("action") == "query":
+        if wanted_sql(s["messages"][-1]) is not None:
             if len(s.get("queries", [])) < MAX_QUERIES * (1 + s.get("reviews", 0)):
                 return "run_sql"
             return "give_up"
