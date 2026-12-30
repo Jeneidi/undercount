@@ -56,6 +56,19 @@ def interval(values: list[float], n: int = 10_000) -> tuple[float, float]:
     return means[int(n * 0.025)], means[int(n * 0.975)]
 
 
+def family_interval(diffs: dict[str, float], n: int = 10_000) -> tuple[float, float]:
+    """The harsher question: would it hold for other kinds of trap? Families are drawn, not pairs. Seven is few, so this is rough."""
+    groups: dict = defaultdict(list)
+    for pair, d in diffs.items():
+        groups[pair.rsplit("-", 2)[0]].append(d)
+    rng, names, means = random.Random(0), sorted(groups), []
+    for _ in range(n):
+        drawn = [d for f in rng.choices(names, k=len(names)) for d in groups[f]]
+        means.append(sum(drawn) / len(drawn))
+    means.sort()
+    return means[int(n * 0.025)], means[int(n * 0.975)]
+
+
 def summary(runs: list[dict]) -> dict:
     t = table(runs)
     seen = {q["pair"]: q["seen_family"] for q in QUESTIONS.values()}
@@ -78,9 +91,10 @@ def summary(runs: list[dict]) -> dict:
     for other in means:
         if other != "audit" and "audit" in means:
             for label, keep in (("all", lambda p: True), ("new", lambda p: not seen[p])):
-                d = [means["audit"][p][0] - means[other][p][0] for p in means["audit"] if p in means[other] and keep(p)]
+                by_pair = {p: means["audit"][p][0] - means[other][p][0] for p in means["audit"] if p in means[other] and keep(p)}
+                d = list(by_pair.values())
                 if d:
-                    out["differences"][f"audit - {other} ({label})"] = [round(100 * x, 1) for x in (sum(d) / len(d), *interval(d))]
+                    out["differences"][f"audit - {other} ({label})"] = [round(100 * x, 1) for x in (sum(d) / len(d), *interval(d), *family_interval(by_pair))]
     return out
 
 
@@ -94,4 +108,4 @@ if __name__ == "__main__":
         for family in next(iter(s["arms"].values()))["by_family"]:
             print(f"  {family:25}", "  ".join(f"{arm} {a['by_family'][family]}" for arm, a in s["arms"].items()))
         for k, v in s["differences"].items():
-            print(f"  {k}: {v[0]} [{v[1]}, {v[2]}]")
+            print(f"  {k}: {v[0]} [{v[1]}, {v[2]}]  over families [{v[3]}, {v[4]}]")
