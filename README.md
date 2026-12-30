@@ -19,7 +19,7 @@ It has three parts: a pipeline that collects job postings from 101 companies (Py
 
 71 matched pairs of questions, 56 of them kept for the test. In each pair one question can be answered from the tables. For the other a query also returns a number, but the number is not what was asked. **A pair counts only if both are handled right**, so always answering scores 0 and always refusing scores 0.
 
-**In short:** a separate audit helps most when the model is weak. The small open model ignored both the instructions and the notes about missing data, and the audit nearly tripled its score. A stronger model mostly did what it was told, so good notes and a good prompt got it most of the way for much less.
+**In short:** with full notes about the data, the audit nearly tripled the score of a small open model that got little from being told to be careful. A stronger model was already near the top without it. With short notes the audit's lead was 7.7 points for both, and for the small model that could be chance.
 
 **Claude Haiku 5.5**
 
@@ -31,7 +31,7 @@ It has three parts: a pipeline that collects job postings from 101 companies (Py
 | Self-review: careful, then reviews its own work twice | 82.7 (73.8 to 91.1) | 98.2 (94.6 to 100) | 13,571 |
 | **Audit: careful, then a separate audit (Undercount)** | 83.9 (76.8 to 91.1) | 98.2 (94.6 to 100) | 7,372 |
 
-Percent of pairs with both sides right, with 95% intervals. Short notes: 3 repeats. Full notes: 1. Tokens are for short notes and include roughly 900 per call that Claude Code adds.
+Percent of pairs with both sides right, with 95% intervals. Short notes: 3 repeats. Full notes: 1. Tokens are for short notes and include some that Claude Code adds to every call. Tokens out: careful 1,367, audit 2,545, self-review 3,738.
 
 - **The audit beat the careful prompt by 7.7 points** with short notes (1.8 to 14.3). That was the main comparison in the plan.
 - **Much of that comes from the audit's instructions, not from it being a separate step.** Putting the same instructions in the prompt got 81.0 for almost no extra cost. The audit's lead over that is 3.0 points with short notes (-3.0 to 8.9, not shown) and 7.1 with full notes (1.8 to 14.3, one repeat).
@@ -64,10 +64,10 @@ Nobody handled the pay questions well, and the audit made one family worse. "New
 | Self-review | 19.6 (11.3 to 29.2) | 20.8 (11.3 to 31.0) | 9,961 |
 | **Audit (Undercount)** | 25.6 (17.9 to 33.9) | 53.6 (45.2 to 61.9) | 4,497 |
 
-3 repeats each. Tokens are for full notes.
+3 repeats each. Tokens are for full notes. Tokens out: careful 543, audit 2,632, self-review 2,057.
 
 - **With full notes the audit took it from 18.5 to 53.6**, a lead of 35.1 points over the careful prompt (25.0 to 45.2). The lead is about the same on the four new kinds of trap (35.4), over self-review (32.7) and over the checklist (33.9).
-- **Instructions alone did almost nothing here.** The full notes say what is missing, and the model still answered most of the traps. Inside the audit runs, its drafts score 16.7 and the final answers 53.6.
+- **Instructions alone did little here.** With full notes the careful prompt added 6.5 points and the checklist nothing measurable. The notes say what is missing, and the model still answered most of the traps. Inside the audit runs, its drafts score 16.7 and the final answers 53.6.
 - **It costs good answers.** With full notes the share of answerable questions it got right fell from 95.2 to 81.5. With short notes it fell from 61.3 to 42.3, and the lead over the careful prompt was not shown (7.7, -0.6 to 16.1). That was the planned main comparison for this model.
 - **This is the second run.** In the first, the model hardly used the database because of how I had asked for queries, and with short notes the audit did worst of all. [The plan](bench/PLAN.md) explains it, and [both runs](bench/results) are here.
 
@@ -100,9 +100,9 @@ Full posting texts belong to the employers and are not published here. The table
 
 ## Limits
 
-- I wrote the questions, the traps and the prompts. Two fresh sessions of Claude Opus 5.6 labelled the questions without the key and [agreed with every label](bench/label_checks), but the first one missed a flaw that I found later, and three questions were reworded after the second. A later review that could see the key read all 56 test pairs and found none mislabelled.
+- I wrote the questions, the traps and the prompts. Two fresh sessions of Claude Opus 5.6 labelled the questions without the key and [agreed with every label](bench/label_checks), but the first saw an earlier set (87 of the 142 in their final wording) and missed a flaw that I found later, and three questions were reworded after the second. A later review that could see the key read all 56 test pairs and found none mislabelled.
 - The wording gives some of it away. A rule that only looks for the word "posting" in the question gets 41 of the 56 pairs. No agent was told that, and all of them see the same wording.
-- 56 pairs, 7 kinds of trap, one dataset. The intervals cover new pairs of these kinds. If whole kinds are resampled instead, the main result becomes -0.6 to 16.1, so it may not hold for other kinds of trap.
+- Two models, 56 pairs, 7 kinds of trap, one dataset. The intervals cover new pairs of these kinds. If whole kinds are resampled instead, the main result becomes -0.6 to 16.1, so it may not hold for other kinds of trap.
 - With full notes Haiku is close to the ceiling, so that column cannot separate the best agents.
 - The companies were picked by me, mostly AI and developer tools, and SpaceX alone has a quarter of the postings. Nothing here describes the job market as a whole.
 - A skill counts as mentioned when its name appears in the text, including a company naming its own product.

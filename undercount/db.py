@@ -23,7 +23,7 @@ class Database:
     def __init__(self, path: Path = ROOT / "data/undercount.duckdb", timeout: float = 20, max_rows: int = 30):
         if not Path(path).exists():
             raise FileNotFoundError(f"{path} is missing. Run: python -m undercount.frozen load")
-        self.con = duckdb.connect(":memory:", config={"threads": "2", "memory_limit": "2GB"})
+        self.con = duckdb.connect(":memory:", config={"threads": "2", "memory_limit": "2GB", "temp_directory": ""})
         quoted = str(path).replace("'", "''")
         self.con.execute(f"attach '{quoted}' as source (read_only)")
         for table in sorted(TABLES):
@@ -51,6 +51,7 @@ class Database:
         timer = threading.Timer(self.timeout, cur.interrupt)
         timer.start()
         try:
+            cur.execute("begin transaction read only")  # an insert can hide inside a WITH clause
             cur.execute(sql)
             rows = cur.fetchmany(self.max_rows + 1)
             names = [d[0] for d in cur.description]
@@ -60,6 +61,7 @@ class Database:
             raise QueryError(str(e)[:600]) from None
         finally:
             timer.cancel()
+            cur.close()
         lines = [" | ".join(names)] + [" | ".join("null" if v is None else str(v)[:80] for v in r) for r in rows[:self.max_rows]]
         if len(rows) > self.max_rows:
             lines.append(f"(more rows not shown, limit {self.max_rows})")

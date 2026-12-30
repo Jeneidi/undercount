@@ -105,7 +105,7 @@
     <section class="section band" id="results" aria-labelledby="results-title">
       <div class="wrap">
         <h2 id="results-title" class="h2">A small AI got nearly three times better</h2>
-        <p class="lead">I tested it on 56 pairs of questions like the ones above. A pair only counts if the AI answers the good question correctly and declines the trap. These are the pairs a small, free AI got right, with full notes about what the data is missing.</p>
+        <p class="lead">I tested it on 56 pairs of questions like the ones above. A pair only counts if the AI answers the good question correctly and declines the trap. These are the pairs a small, free AI got right, with full notes about what the data is missing. With only short notes the gain was small and could be chance.</p>
         <div class="stats">
           <div class="stat"><b>12%</b><span>when it just searches and answers</span></div>
           <div class="stat"><b>18%</b><span>when it is also told to check that the data supports the answer</span></div>
@@ -116,7 +116,7 @@
 
     <section class="section wrap" id="lesson" aria-labelledby="lesson-title">
       <div class="split">
-        <h2 id="lesson-title" class="h2">A stronger AI needs it less</h2>
+        <h2 id="lesson-title" class="h2">With good notes, a stronger AI needs it less</h2>
         <div>
           <p class="prose">Claude Haiku 5.5 is a stronger AI. With only short notes it got 53% of the pairs right on its own, 76% when told to be careful, and 84% with Undercount.</p>
           <p class="prose">With full notes, being told to be careful was enough for 95%. Undercount got 98%.</p>
@@ -174,7 +174,7 @@
         <div class="card"><p>gpt-oss-20b with full notes: audit minus warning is 35.1 points (25.0 to 45.2), and 35.4 on the trap families never used while building. The share of good questions answered fell from 95.2 to 81.5. With short notes the lead was not shown: 7.7 (-0.6 to 16.1). This is its second run. The first was spoiled by how I asked it for queries, and both are published.</p></div>
         <div class="card"><p>The agent is a LangGraph graph: a SQL loop, a comparison step that sees only the last queries, the answer and its explanation, checks that fan out in parallel, and a final ruling. State is saved after each step. The SQL runs on a copy of three tables in memory, with no files and no network.</p></div>
         <div class="card"><p>The pipeline reads the public feeds of Greenhouse, Ashby and Lever, stores Parquet, and builds the tables with dbt and DuckDB. 12 data tests run on every build. 14,752 postings from 101 companies on 30 December 2026.</p></div>
-        <div class="card"><p>I wrote the questions. Two fresh Claude Opus 5.6 sessions labelled all of them without the key and agreed with every label. The first missed a flaw that I fixed before the test, and three questions were reworded after the second. A rule that only looks for the word "posting" gets 41 of 56 pairs, so the wording gives some of it away. The plan was committed before the first test run, and lists every change since.</p></div>
+        <div class="card"><p>I wrote the questions. Two fresh Claude Opus 5.6 sessions labelled them without the key and agreed with every label. The first saw an earlier set, 87 of the 142 in their final wording, and missed a flaw that I fixed before the test, and three questions were reworded after the second. A rule that only looks for the word "posting" gets 41 of 56 pairs, so the wording gives some of it away. The plan was committed before the first test run, and lists every change since.</p></div>
         <div class="card"><p>Related work: AgentAbstain introduced paired scoring for knowing when not to act, and TrustDABench tests refusing when the data has no path to an answer. Here the traps come from how real data was collected.</p></div>
       </div>
     </section>

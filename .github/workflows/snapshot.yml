@@ -26,7 +26,11 @@ jobs:
           assets=$(gh release view history --json assets --jq '.assets[].name')
           if grep -qx history.parquet <<< "$assets"; then
             gh release download history --pattern history.parquet
+            cp history.parquet history-previous.parquet
+          elif grep -qx history-previous.parquet <<< "$assets"; then
+            echo "history.parquet is missing. Restore it from history-previous.parquet first."; exit 1
           fi
-          if [ -f history.parquet ]; then cp history.parquet history-previous.parquet; fi
           uv run python -m undercount.history history.parquet "$(date -u +%F)"
-          gh release upload history history*.parquet --clobber
+          # An upload deletes the old file first, so the copy goes up on its own before the record is replaced.
+          if [ -f history-previous.parquet ]; then gh release upload history history-previous.parquet --clobber; fi
+          gh release upload history history.parquet --clobber

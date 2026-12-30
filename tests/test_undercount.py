@@ -54,6 +54,15 @@ def test_database_holds_nothing_but_the_three_tables(db, tmp_path):
         assert "secret" not in db.query(sql)
 
 
+def test_no_query_can_change_what_a_later_one_sees(db, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".tmp").mkdir()
+    for sql in ("with x as (insert into postings values (99, 'fake')) select 1", "with x as (copy (select 1 a) to '.tmp/z.csv') select 1"):
+        with pytest.raises(QueryError):
+            db.query(sql)
+    assert db.query("select count(*) as n from postings") == "n\n40" and not list((tmp_path / ".tmp").iterdir())
+
+
 def test_database_reads_and_truncates(db):
     assert db.query("with p as (select * from postings) select count(*) as n from p") == "n\n40"
     assert db.query("select posting_id from postings").endswith("(more rows not shown, limit 30)")
