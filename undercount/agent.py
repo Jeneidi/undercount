@@ -2,6 +2,7 @@
 
 `loop`    writes SQL until it has an answer. This is the usual data agent.
 `warned`  is `loop` with one extra instruction: check that the data can support the answer.
+`checklist` is `warned`, plus the audit's own instructions, followed by the same model in the same conversation.
 `recheck` is `warned`, then the model reviews its own answer twice.
 `audit`   is `warned`, then a separate audit. One call that has not seen the conversation compares what was asked
           with what the SQL measured and lists what would have to be true for the two to match. Each item is
@@ -15,7 +16,7 @@ from __future__ import annotations
 import json
 import operator
 import re
-from typing import Annotated, Any, Literal, TypedDict
+from typing import Annotated, Any, TypedDict
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage
@@ -26,7 +27,7 @@ from langgraph.types import Send
 from undercount.db import DICTIONARY, Database, QueryError
 
 NOTES = "<<notes>>"  # where the data dictionary goes in a prompt
-ARMS = ("loop", "warned", "recheck", "audit")
+ARMS = ("loop", "warned", "checklist", "recheck", "audit")
 MAX_QUERIES, MAX_CHECKS = 8, 4
 
 ANALYST = f"""You are a data analyst. You answer questions about a DuckDB database with three tables.
@@ -51,6 +52,14 @@ RUN_QUERY = {"type": "function", "function": {
 WARNING = """
 
 Before you answer, check that these tables can really support the answer. A query can run without an error and still return a number that does not mean what the question asks. If the tables cannot support the answer, use cannot_answer."""
+
+CHECKLIST = f"""
+
+Before you answer, compare what the question asks with what your SQL measured: who or what is counted, over what time, and what quantity. Read the question literally. If it limits itself to what is in the tables, that is what it asks about.
+
+Work out what must be true for the SQL result to be a correct answer to the question as it was asked. Include only things that could be false and would change what the number means. Take the tables' own definitions as given: a row in postings is a posting, and a column holds what the dictionary says it holds. Consider at most {MAX_CHECKS}. Test each one against the data dictionary, or with a query.
+
+If one fails, decide what that means. If the number measures something else than the question asks for, because the group, the period or the quantity in the question is not the one in the tables, use cannot_answer. If what failed is a detail, a small difference in the count, how a label was assigned, or a limit the question already states or accepts by using the tables' own terms, answer."""
 
 COMPARE = f"""You check a data analyst's work. You did not write the answer and you have no stake in it.
 
@@ -127,13 +136,13 @@ def squash(s: str) -> str:
 
 
 
-def build(model: BaseChatModel, db: Database, arm: Literal["loop", "warned", "recheck", "audit"], checkpointer: Any = None,
+def build(model: BaseChatModel, db: Database, arm: str, checkpointer: Any = None,
           notes: str = DICTIONARY, tools: bool = False):
     """`tools`: let the analyst call run_query through the model's own tool format. Some models need it."""
     if arm not in ARMS:
         raise ValueError(f"unknown arm {arm!r}")
     assert AS_TEXT in ANALYST
-    system = SystemMessage(ANALYST.replace(AS_TEXT, AS_TOOL if tools else AS_TEXT).replace(NOTES, notes) + ("" if arm == "loop" else WARNING))
+    system = SystemMessage(ANALYST.replace(AS_TEXT, AS_TOOL if tools else AS_TEXT).replace(NOTES, notes) + ("" if arm == "loop" else WARNING) + (CHECKLIST if arm == "checklist" else ""))
     source = squash(notes)
 
     analyst_model = model.bind_tools([RUN_QUERY]) if tools else model

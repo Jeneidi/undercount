@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Undercount | A data agent that knows when the data cannot answer</title>
+  <meta name="description" content="An AI agent that answers questions about 14,752 job postings, and checks whether the data can support the answer before it gives one.">
+  <meta property="og:title" content="Undercount: a number is not always an answer">
+  <meta property="og:description" content="An AI agent that answers questions about 14,752 job postings, and checks whether the data can support the answer before it gives one.">
+  <meta property="og:image" content="https://undercount.mjeneidi.com/social-preview.png">
+  <meta name="theme-color" content="#E9F23B">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/archivo.woff2" crossorigin>
+  <link rel="stylesheet" href="kit.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#top"><svg class="glyph" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path d="M4 8h56v40H4z" fill="none" stroke="currentColor" stroke-width="7"/><path d="M16 20h14v16H16z" fill="currentColor"/><path d="M37 20h11v16H37z" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3"/><path d="M14 48v14M50 48v14" stroke="currentColor" stroke-width="7"/></svg><span>Undercount</span></a>
+      <nav class="desk-nav" aria-label="Sections"><ul class="nav-links"><li><a href="#problem">The trap</a></li><li><a href="#play">Play</a></li><li><a href="#results">Results</a></li><li><a href="#skills">Skills</a></li><li><a href="#technical">Technical details</a></li></ul></nav>
+      <div class="header-actions"><a class="text-link" href="https://github.com/Jeneidi/undercount" target="_blank" rel="noopener"><span>GitHub</span></a></div>
+    </div>
+    <nav class="mobile-nav" aria-label="Sections"><ul class="mobile-nav-links"><li><a href="#problem">The trap</a></li><li><a href="#play">Play</a></li><li><a href="#results">Results</a></li><li><a href="#skills">Skills</a></li><li><a href="#technical">Details</a></li></ul></nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero wrap" id="top" aria-labelledby="title">
+      <div class="hero-text">
+        <h1 id="title" class="display">A number is not always an answer.</h1>
+        <p class="lead hero-sub">Undercount is an AI agent that answers questions about thousands of real job postings. Before it gives you a number, it checks whether the data can really tell you that.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#play">Spot the bad question</a>
+          <a class="btn btn-ghost" href="#results">See the results</a>
+        </div>
+      </div>
+      <svg class="hero-scene scene" viewBox="0 0 800 640" aria-hidden="true">
+        <path class="solid" d="M150 420h34v220h-34zM640 420h34v220h-34z"/>
+        <path class="face" d="M66 70H860V500H66Z" style="stroke-width:7"/>
+        <path class="solid" d="M40 40H860V78H40ZM40 492H860V530H40ZM40 40H78V530H40Z"/>
+        <g transform="rotate(-3 177.0 112)"><path class="thin" stroke-dasharray="12 10" d="M108 112h138v160h-138z"/>
+        <path class="paper" d="M143.0 112h68l-6 26-13 9-9-7-12 15-11-12-10 5z"/>
+        </g>
+        <circle class="solid" cx="177.0" cy="130" r="10"/>
+        <g transform="rotate(2.5 351.0 108)"><rect class="paper" x="276" y="108" width="150" height="168"/><text x="351.0" y="170" font-size="34">HIRING</text>
+        <path class="thin" d="M296 196H366M296 218H388M296 240H366"/></g>
+        <circle class="solid" cx="351.0" cy="126" r="10"/>
+        <g transform="rotate(-1.5 527.0 114)"><path class="thin" stroke-dasharray="12 10" d="M458 114h138v156h-138z"/>
+        </g>
+        <circle class="solid" cx="527.0" cy="132" r="10"/>
+        <g transform="rotate(3 700.0 106)"><path class="thin" stroke-dasharray="12 10" d="M630 106h140v160h-140z"/>
+        <path class="paper" d="M666.0 106h68l-6 26-13 9-9-7-12 15-11-12-10 5z"/>
+        </g>
+        <circle class="solid" cx="700.0" cy="124" r="10"/>
+        <g transform="rotate(2 174.0 306)"><path class="thin" stroke-dasharray="12 10" d="M104 306h140v158h-140z"/>
+        </g>
+        <circle class="solid" cx="174.0" cy="324" r="10"/>
+        <g transform="rotate(-2.5 350.0 310)"><path class="thin" stroke-dasharray="12 10" d="M280 310h140v152h-140z"/>
+        <path class="paper" d="M316.0 310h68l-6 26-13 9-9-7-12 15-11-12-10 5z"/>
+        </g>
+        <circle class="solid" cx="350.0" cy="328" r="10"/>
+        <g transform="rotate(-3 527.0 300)"><rect class="paper" x="452" y="300" width="150" height="168"/><text x="527.0" y="362" font-size="34">HIRING</text>
+        <path class="thin" d="M472 388H564M472 410H542M472 432H542"/></g>
+        <circle class="solid" cx="527.0" cy="318" r="10"/>
+        <g transform="rotate(1.5 703.0 304)"><path class="thin" stroke-dasharray="12 10" d="M634 304h138v158h-138z"/>
+        </g>
+        <circle class="solid" cx="703.0" cy="322" r="10"/>
+        <g transform="rotate(-13 330 590)"><rect class="paper" x="262" y="548" width="150" height="104"/><text x="337" y="596" font-size="34">HIRING</text><path class="thin" d="M282 616H392"/></g>
+      </svg>
+    </section>
+
+    <section class="section wrap" id="problem" aria-labelledby="problem-title">
+      <div class="split">
+        <div>
+          <h2 id="problem-title" class="h2">This looks like a hiring boom</h2>
+          <p class="prose">These are the job postings at 101 tech companies on 30 December 2026, by the month they went up. It looks like hiring grew 27 times in a year.</p>
+          <p class="prose">You cannot tell that from this chart. Job boards only show jobs that are still open. January's jobs have had almost a year to close, and the ones that did are not here.</p>
+          <p class="prose">An AI that is asked "how many jobs were posted in January?" can run a search, get 143, and report it. The search works. The answer is an undercount.</p>
+        </div>
+        <figure class="chart">
+          <figcaption>Postings still open on 30 December, by month first posted</figcaption>
+          <div id="months" class="columns"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section wrap" id="play" aria-labelledby="play-title">
+      <h2 id="play-title" class="h2">Which one can the data answer?</h2>
+      <p class="lead">Each round has two questions about the same job postings. A search gives a number for both. Only one of those numbers is a real answer. Pick it.</p>
+      <div id="game">
+        <p class="count" id="count" aria-live="polite">Round 1 of 6</p>
+        <div class="pair" id="pair"></div>
+        <div id="reveal" tabindex="-1" hidden>
+          <p><span class="stamp" id="stamp"></span></p>
+          <p class="prose" id="why"></p>
+          <div class="cards" id="sides"></div>
+          <button class="btn btn-primary" type="button" id="next">Next round</button>
+        </div>
+      </div>
+      <noscript><p class="prose">This part needs JavaScript. All the questions are in the project on GitHub.</p></noscript>
+    </section>
+
+    <section class="section band" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <h2 id="results-title" class="h2">Checking first works better</h2>
+        <p class="lead">I tested it on 56 pairs of questions like the ones above. A pair only counts if the AI answers the good question correctly and declines the trap. These are the pairs it got right, with only short notes about the data.</p>
+        <div class="stats">
+          <div class="stat"><b>53%</b><span>an AI that just searches and answers</span></div>
+          <div class="stat"><b>76%</b><span>the same AI, told to check that the data supports the answer</span></div>
+          <div class="stat"><b>84%</b><span>the same AI with Undercount's separate check</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="lesson" aria-labelledby="lesson-title">
+      <div class="split">
+        <h2 id="lesson-title" class="h2">Good notes helped even more</h2>
+        <div>
+          <p class="prose">When I gave the AI full notes about what the data is missing, a careful instruction alone got 95% of the pairs right. With the separate check it was 98%.</p>
+          <p class="prose">Asking the AI to review its own work twice also did well: 83% with short notes. That is too close to 84% to call a winner, but it read almost twice as much text to get there.</p>
+          <p class="prose">So the cheapest fix comes first: write down what your data cannot tell you.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="how" aria-labelledby="how-title">
+      <div class="split">
+        <div>
+          <h2 id="how-title" class="h2">How it works</h2>
+          <p class="prose">One AI finds the number. A second one, which has not seen the first one's reasoning, asks what would have to be true for that number to be the answer.</p>
+        </div>
+        <ol class="steps">
+          <li><div><b>Collect the postings</b><p>A program reads the public job boards of 101 companies, cleans the data and tests it. It is set to run every day, so later versions can see which jobs closed.</p></div></li>
+          <li><div><b>Find a number</b><p>The agent writes database searches until it has an answer.</p></div></li>
+          <li><div><b>List what must be true</b><p>A fresh check compares the question with what was really counted: who, when and what.</p></div></li>
+          <li><div><b>Test each one</b><p>Every item on the list is tested on its own, with another search or a line from the data's own notes. Code checks that the quoted line is real.</p></div></li>
+          <li><div><b>Answer, warn or decline</b><p>If the number means something else, it is held back and you are told why.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section wrap" id="skills" aria-labelledby="skills-title">
+      <h2 id="skills-title" class="h2">What the postings mention</h2>
+      <p class="lead">The share of open postings at these 101 companies that name each skill. A mention is not a requirement, and these companies are not the whole market.</p>
+      <div class="hero-actions" role="group" aria-label="Which postings">
+        <button class="btn btn-ghost" type="button" data-set="all" aria-pressed="true">All postings</button>
+        <button class="btn btn-ghost" type="button" data-set="early" aria-pressed="false">Interns and new grads</button>
+      </div>
+      <figure class="chart">
+        <figcaption id="skills-caption" aria-live="polite"></figcaption>
+        <table class="bars" id="bars"><thead class="sr-only"><tr><th scope="col">Skill</th><th scope="col">Share of postings</th></tr></thead><tbody></tbody></table>
+      </figure>
+    </section>
+
+    <section class="section wrap" id="technical" aria-labelledby="technical-title">
+      <h2 id="technical-title" class="h2">Technical details</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Benchmark table">
+      <table>
+        <thead><tr><th scope="col">Paired accuracy (95% interval)</th><th scope="col">Haiku 5.5, short notes</th><th scope="col">Haiku 5.5, full notes</th><th scope="col">gpt-oss-20b, short notes</th><th scope="col">gpt-oss-20b, full notes</th></tr></thead>
+        <tbody>
+          <tr><td>SQL loop</td><td>53.0 (41.1 to 64.9)</td><td>78.6 (67.9 to 89.3)</td><td>@@loop-short@@</td><td>@@loop-full@@</td></tr>
+          <tr><td>Loop with a warning</td><td>76.2 (65.5 to 85.7)</td><td>94.6 (87.5 to 100)</td><td>@@warned-short@@</td><td>@@warned-full@@</td></tr>
+          <tr><td>Warning, two self-reviews</td><td>82.7 (73.8 to 91.1)</td><td>98.2 (94.6 to 100)</td><td>@@recheck-short@@</td><td>@@recheck-full@@</td></tr>
+          <tr><td><strong>Warning, audit (Undercount)</strong></td><td>83.9 (76.8 to 91.1)</td><td>98.2 (94.6 to 100)</td><td>@@audit-short@@</td><td>@@audit-full@@</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="cards">
+        <div class="card"><p>Main planned comparison, Haiku with short notes: audit minus warning, 7.7 points (1.8 to 14.3). Audit minus self-review: 1.2 (-4.8 to 7.1), not shown. On the four trap families never used while building, audit minus warning is 4.2 (-3.1 to 12.5), not shown.</p></div>
+        <div class="card"><p>@@GPTCARD@@</p></div>
+        <div class="card"><p>The agent is a LangGraph graph: a SQL loop, a comparison step that has not seen the conversation, checks that fan out in parallel, and a final ruling. State is saved after each step. The SQL is read only and limited to three tables.</p></div>
+        <div class="card"><p>The pipeline reads the public feeds of Greenhouse, Ashby and Lever, stores Parquet, and builds the tables with dbt and DuckDB. 12 data tests run on every build. 14,752 postings from 101 companies on 30 December 2026.</p></div>
+        <div class="card"><p>I wrote the questions. Two fresh Claude Opus 5.6 sessions labelled all of them without the key and agreed with every label. The first missed a flaw that I found and fixed before the test. The plan was committed before the first test run, and lists every change since.</p></div>
+        <div class="card"><p>Related work: AgentAbstain introduced paired scoring for knowing when not to act, and TrustDABench tests refusing when the data has no path to an answer. Here the traps come from how real data was collected.</p></div>
+      </div>
+    </section>
+
+    <section class="section band" aria-labelledby="cta-title">
+      <div class="wrap">
+        <h2 id="cta-title" class="h2">Ask it something yourself</h2>
+        <p class="prose">The code, the data and every test question are public. It runs with a free open AI model on your own computer.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/Jeneidi/undercount" target="_blank" rel="noopener">View on GitHub</a>
+          <a class="btn btn-ghost" href="https://mjeneidi.com" target="_blank" rel="noopener">More projects</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p class="footer-brand"><svg class="glyph" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><path d="M4 8h56v40H4z" fill="none" stroke="currentColor" stroke-width="7"/><path d="M16 20h14v16H16z" fill="currentColor"/><path d="M37 20h11v16H37z" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="4 3"/><path d="M14 48v14M50 48v14" stroke="currentColor" stroke-width="7"/></svg>Undercount</p>
+    <p>Postings come from the companies' public job boards. Not affiliated with any of them.</p>
+    <p>© 2026 Mohammad Jeneidi</p>
+  </footer>
+  <script src="kit.js" defer></script>
+  <script src="site.js" defer></script>
+</body>
+</html>

@@ -91,5 +91,7 @@ if __name__ == "__main__":
         for arm, a in s["arms"].items():
             print(f"  {arm:8} both {a['paired']} {a['paired_ci']}  ok {a['answerable_right']}  caught {a['unanswerable_caught']}  "
                   f"seen {a['paired_seen']}  new {a['paired_new']}  calls {a['calls']}  tokens {a['tokens_in']}/{a['tokens_out']}  failed {a['failed']}")
+        for family in next(iter(s["arms"].values()))["by_family"]:
+            print(f"  {family:25}", "  ".join(f"{arm} {a['by_family'][family]}" for arm, a in s["arms"].items()))
         for k, v in s["differences"].items():
             print(f"  {k}: {v[0]} [{v[1]}, {v[2]}]")

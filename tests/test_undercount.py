@@ -35,17 +35,23 @@ def compare(*claims):
 
 @pytest.mark.parametrize("sql", ["drop table postings", "select 1; select 2", "select * from secret", "select * from read_csv('/etc/hosts')",
                                  "copy postings to '/tmp/x.csv'", "attach '/tmp/x.db'", "select * from pragma_table_info('secret')", "select * from pragma_storage_info('secret')",
-                                 "select * from duckdb_tables()", "select * from sqlite_master", "select * from query('select * from secret')",
-                                 'select * from "query_table"(\'secret\')', "set threads = 9", "not sql",
+                                 "select * from query('select * from secret')", 'select * from "query_table"(\'secret\')', "set threads = 9", "not sql",
+                                 "insert into postings values (1, 'x')", "select * from read_text/*x*/('/etc/hosts')",
                                  "select count(*) from range(1000000) a, range(1000000) b"])
 def test_database_refuses(db, sql):
     with pytest.raises(QueryError):
         db.query(sql)
 
 
-def test_database_cannot_reach_a_hidden_table_through_its_own_file(db, tmp_path):
-    with pytest.raises(QueryError):
-        db.query(f"select * from read_duckdb('{tmp_path}/t.duckdb', table_name='secret')")
+def test_database_holds_nothing_but_the_three_tables(db, tmp_path):
+    plan = duckdb.connect()
+    plan.execute("create table secret (x int)")
+    plan = plan.execute("select json_serialize_sql('select * from secret')").fetchone()[0]
+    for sql in (f"select * from read_duckdb/*x*/('{tmp_path}/t.duckdb', table_name='secret')", f"select * from json_execute_serialized_sql('{plan}')"):
+        with pytest.raises(QueryError):
+            db.query(sql)
+    for sql in ("select table_name from information_schema.tables", "select table_name from duckdb_tables/*x*/()"):
+        assert "secret" not in db.query(sql)
 
 
 def test_database_reads_and_truncates(db):

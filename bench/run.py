@@ -23,7 +23,7 @@ def main() -> None:
     a.add_argument("--model", required=True)
     a.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
     a.add_argument("--effort", default=None)
-    a.add_argument("--arms", nargs="+", default=list(ARMS), choices=ARMS)
+    a.add_argument("--arms", nargs="+", default=["loop", "warned", "recheck", "audit"], choices=ARMS)
     a.add_argument("--split", default="dev", choices=["dev", "test"])
     a.add_argument("--notes", default="full", choices=["full", "short"], help="which data dictionary the agents get")
     a.add_argument("--tools", action="store_true", help="run queries through the model's own tool format, not JSON text")
@@ -37,6 +37,8 @@ def main() -> None:
     questions = [q for q in json.loads((ROOT / "bench/questions.json").read_text()) if q["split"] == o.split]
     jobs = [(q, arm, r) for r in range(o.repeats) for q in questions for arm in o.arms if (q["id"], arm, r) not in done]
     db, lock = Database(), threading.Lock()
+    if db.query("select count(*) from postings") != "count_star()\n14752":
+        raise SystemExit("The saved answers belong to the snapshot of 30 December 2026. Move data/undercount.duckdb away and run: python -m undercount.frozen load")
 
     def one(job) -> bool:
         q, arm, repeat = job

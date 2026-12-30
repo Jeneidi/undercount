@@ -13,6 +13,11 @@ from undercount.agent import ARMS, build
 from undercount.db import ROOT, Database
 
 
+def show(text) -> None:
+    """Titles come from the web and replies from a model: keep control characters out of the terminal."""
+    print("".join(c for c in str(text) if c.isprintable() or c == "\n"))
+
+
 def main() -> None:
     a = argparse.ArgumentParser(prog="undercount")
     a.add_argument("question", nargs="?")
@@ -35,17 +40,17 @@ def main() -> None:
         for step in graph.stream(None if o.resume else {"question": o.question}, config, stream_mode="updates"):
             for node, update in step.items():
                 for q in (update or {}).get("queries", []):
-                    print(f"\nSQL  {q['sql']}\n{q['result'][:600]}")
+                    show(f"\nSQL  {q['sql']}\n{q['result'][:600]}")
                 for c in (update or {}).get("checks", []):
-                    print(f"\n{c['verdict'].upper():7} {c['claim']}\n        {c['reason']}")
+                    show(f"\n{c['verdict'].upper():7} {c['claim']}\n        {c['reason']}")
         final = graph.get_state(config).values["final"]
     print()
     if final["action"] == "answer":
-        print("ANSWER", final["value"], "-", final.get("explanation", ""))
+        show(f"ANSWER {final['value']} - {final.get('explanation', '')}")
         if final.get("caveat"):
-            print("Keep in mind:", final["caveat"])
+            show(f"Keep in mind: {final['caveat']}")
     else:
-        print("CANNOT ANSWER -", final.get("explanation", ""))
+        show(f"CANNOT ANSWER - {final.get('explanation', '')}")
         if final.get("withheld") is not None:
             print("The query returned", final["withheld"], "but that is not what was asked.")
 

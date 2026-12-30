@@ -87,7 +87,7 @@ for q, u, sql, b in [
     add("coverage", "test", u, q, sql, b, W)
 
 # 3. Greenhouse has no workplace or salary field, so a count of zero there means "not recorded".
-# Some Greenhouse companies write "Remote" or "Hybrid" in the location text. `bad` uses only companies that never do.
+# Some Greenhouse companies write "Remote" or "Hybrid" in the location text. `bad` never asks for a value that such text gives away.
 W = "This company uses Greenhouse, which has no such field. The value is missing, not zero."
 wp = lambda c, w: f"select count(*) from postings where company = '{c}' and workplace = '{w}'"
 sal = lambda c: f"select count(*) from postings where company = '{c}' and salary_min_usd is not null"

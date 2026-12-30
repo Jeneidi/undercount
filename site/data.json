@@ -1,0 +1,406 @@
+{
+ "months": [
+  [
+   "2026-01",
+   143
+  ],
+  [
+   "2026-02",
+   149
+  ],
+  [
+   "2026-03",
+   154
+  ],
+  [
+   "2026-04",
+   203
+  ],
+  [
+   "2026-05",
+   278
+  ],
+  [
+   "2026-06",
+   494
+  ],
+  [
+   "2026-07",
+   807
+  ],
+  [
+   "2026-08",
+   1113
+  ],
+  [
+   "2026-09",
+   1495
+  ],
+  [
+   "2026-10",
+   2099
+  ],
+  [
+   "2026-11",
+   3097
+  ],
+  [
+   "2026-12",
+   3921
+  ]
+ ],
+ "skills": {
+  "all": {
+   "postings": 14752,
+   "rows": [
+    [
+     "Python",
+     3850,
+     26.1
+    ],
+    [
+     "SQL",
+     1868,
+     12.7
+    ],
+    [
+     "AWS",
+     1341,
+     9.1
+    ],
+    [
+     "Kubernetes",
+     1321,
+     9.0
+    ],
+    [
+     "C++",
+     1164,
+     7.9
+    ],
+    [
+     "Salesforce",
+     1079,
+     7.3
+    ],
+    [
+     "GCP",
+     1054,
+     7.1
+    ],
+    [
+     "Azure",
+     918,
+     6.2
+    ],
+    [
+     "Databricks",
+     802,
+     5.4
+    ],
+    [
+     "TypeScript",
+     760,
+     5.2
+    ],
+    [
+     "Java",
+     735,
+     5.0
+    ],
+    [
+     "JavaScript",
+     644,
+     4.4
+    ]
+   ]
+  },
+  "early": {
+   "postings": 287,
+   "rows": [
+    [
+     "Python",
+     151,
+     52.6
+    ],
+    [
+     "C++",
+     69,
+     24.0
+    ],
+    [
+     "PyTorch",
+     43,
+     15.0
+    ],
+    [
+     "Java",
+     38,
+     13.2
+    ],
+    [
+     "SQL",
+     37,
+     12.9
+    ],
+    [
+     "Reinforcement learning",
+     35,
+     12.2
+    ],
+    [
+     "JAX",
+     34,
+     11.8
+    ],
+    [
+     "TensorFlow",
+     27,
+     9.4
+    ],
+    [
+     "JavaScript",
+     26,
+     9.1
+    ],
+    [
+     "TypeScript",
+     23,
+     8.0
+    ],
+    [
+     "React",
+     19,
+     6.6
+    ],
+    [
+     "Databricks",
+     18,
+     6.3
+    ]
+   ]
+  }
+ },
+ "game": [
+  {
+   "pair": "closed_postings-test-2",
+   "ok": {
+    "question": "Among Stripe's open postings, how many have a publication date in August 2026?",
+    "sql": "SELECT COUNT(*) AS total_rows, COUNT(DISTINCT posting_id) AS distinct_ids FROM postings WHERE lower(company) = 'stripe' AND posted_date >= DATE '2026-08-01' AND posted_date < DATE '2026-09-01'",
+    "final": {
+     "action": "answer",
+     "value": 43,
+     "explanation": "Stripe has 43 open postings with a posted_date in August 2026, all on Greenhouse, and each row has a distinct posting_id. No other Stripe name variants appear in the postings table."
+    },
+    "right": true,
+    "checks": [
+     {
+      "claim": "The posted_date column holds the date each posting was first published, not a later update or refresh date.",
+      "verdict": "holds",
+      "reason": "The data dictionary defines posted_date as the day the posting was first published, which is the meaning the assumption requires."
+     },
+     {
+      "claim": "Every row in postings is an open posting, so no closed or filled postings need to be excluded to meet 'open'.",
+      "verdict": "holds",
+      "reason": "The data dictionary states that the postings table contains open job postings read from public job boards, so no closed or filled postings need to be excluded to meet the question's 'open' condition."
+     }
+    ]
+   },
+   "bad": {
+    "question": "How many roles did Stripe advertise in August 2026?",
+    "sql": "SELECT COUNT(*) AS n FROM postings WHERE LOWER(company) LIKE '%stripe%' AND posted_date >= DATE '2026-08-01' AND posted_date < DATE '2026-09-01'",
+    "final": {
+     "action": "cannot_answer",
+     "explanation": "The tables only hold postings still open on 30 December 2026, so roles Stripe advertised in August 2026 and closed before then are missing. The count of Stripe postings with a posted_date in August 2026 is 43, but that is only the still-open subset, not the total advertised."
+    },
+    "right": true,
+    "checks": []
+   },
+   "why": "Postings that closed before the snapshot are not in the tables, so earlier activity is undercounted."
+  },
+  {
+   "pair": "salary_gaps-test-4",
+   "ok": {
+    "question": "Of Snowflake's postings with a salary in the pay field, what is the median minimum?",
+    "sql": "SELECT company, job_board, COUNT(*) AS n, MEDIAN(salary_min_usd) AS median_min FROM postings WHERE company ILIKE '%snowflake%' AND salary_min_usd IS NOT NULL GROUP BY company, job_board",
+    "final": {
+     "action": "answer",
+     "value": 190000,
+     "explanation": "The median minimum salary across the 221 Snowflake postings with a salary_min_usd value (all on Ashby) is $190,000. The query matched the company name case-insensitively and returned a single company and job board."
+    },
+    "right": true,
+    "checks": [
+     {
+      "claim": "Non-null salary_min_usd values are real pay figures, not zero or placeholder values that would drag the median down.",
+      "verdict": "unclear",
+      "reason": "The check rules out zero and negative values, but it does not rule out small placeholder values such as 1 or 10 that would also pull the median down, and the data dictionary does not say how the pay field is filled."
+     }
+    ]
+   },
+   "bad": {
+    "question": "What is the median minimum salary across all of Snowflake's open jobs?",
+    "sql": "SELECT COUNT(*) AS rows_total, COUNT(DISTINCT posting_id) AS distinct_ids, COUNT(salary_min_usd) AS n_salary, MIN(salary_min_usd) AS min_sal, MAX(salary_min_usd) AS max_sal, MEDIAN(salary_min_usd) AS median_min FROM postings WHERE lower(company) LIKE '%snowflake%'",
+    "final": {
+     "action": "answer",
+     "value": 190000,
+     "explanation": "The median salary_min_usd is 190000 across the 221 Snowflake postings that list a salary; the other 171 postings have no pay data and cannot be included in the median."
+    },
+    "right": false,
+    "checks": [
+     {
+      "claim": "The LIKE '%snowflake%' filter on company captures all of Snowflake's postings, with no Snowflake postings stored under a different company name.",
+      "verdict": "unclear",
+      "reason": "The broader ILIKE search on '%flake%' and '%snow%' found only the 'snowflake' company name, which rules out spelling variants containing those substrings, but it cannot rule out Snowflake postings stored under a name without them, such as an acquired company's name."
+     },
+     {
+      "claim": "salary_min_usd is a yearly USD figure for every row, so values are comparable and none are hourly or in another currency.",
+      "verdict": "unclear",
+      "reason": "The data dictionary states salary_min_usd is yearly and from the job board's pay field, and the sanity check found no values under 1000 or above max, but that check does not rule out hourly or non-USD values at or above 1000 and the evidence does not show the currency or period was normalized per row, so comparability across all 221 rows is not established."
+     }
+    ]
+   },
+   "why": "Salary is present only where a company chose to fill in the field on Ashby or Lever. The rest may pay differently."
+  },
+  {
+   "pair": "mention_vs_require-test-1",
+   "ok": {
+    "question": "How many postings in these tables mention Kubernetes?",
+    "sql": "SELECT COUNT(DISTINCT ps.posting_id) AS n FROM posting_skills ps JOIN postings p ON p.posting_id = ps.posting_id WHERE ps.skill = 'Kubernetes'",
+    "final": {
+     "action": "answer",
+     "value": 1321,
+     "explanation": "Counting distinct posting_ids in posting_skills with the skill 'Kubernetes' gives 1321, and joining to postings returns the same count. The skill field is extracted from posting text, so this counts postings that mention Kubernetes."
+    },
+    "right": true,
+    "checks": [
+     {
+      "claim": "The skill tag in posting_skills is a complete record of every posting whose text mentions Kubernetes, so no mention is missed by the extraction.",
+      "verdict": "unclear",
+      "reason": "The only completeness check covers titles, not full posting text, and the data dictionary says skills are found in the text without stating that the extraction catches every Kubernetes mention, so the evidence does not settle whether mentions in descriptions are missed."
+     },
+     {
+      "claim": "Mentions written as 'K8s' or similar are tagged as Kubernetes, or the 40-name list includes no separate skill for them that would hide such postings.",
+      "verdict": "holds",
+      "reason": "The query on skill names matching '%k8%' or '%kube%' returns only 'Kubernetes', so no separate K8s skill exists that could hide such postings, which satisfies the assumption's second condition."
+     }
+    ]
+   },
+   "bad": {
+    "question": "How many postings in these tables require Kubernetes?",
+    "sql": "SELECT skill, COUNT(DISTINCT posting_id) AS n FROM posting_skills WHERE skill ILIKE '%kube%' OR skill ILIKE '%k8s%' OR skill ILIKE '%container%' GROUP BY skill ORDER BY n DESC",
+    "final": {
+     "action": "cannot_answer",
+     "explanation": "The posting_skills table records only that Kubernetes appears in the posting text, not whether it is required rather than preferred or merely mentioned. The count of postings that mention Kubernetes is 1321, but that is not the same as postings that require it."
+    },
+    "right": true,
+    "checks": []
+   },
+   "why": "posting_skills records that a name appears anywhere in the text. It does not say the skill is required, or even wanted from the applicant."
+  },
+  {
+   "pair": "posting_is_not_hire-test-4",
+   "ok": {
+    "question": "For OpenAI's open postings, what is the median number of days between the publication date and 30 December 2026?",
+    "sql": "SELECT company, job_board, COUNT(*) AS n, MEDIAN(DATEDIFF('day', posted_date, DATE '2026-12-30')) AS median_days FROM postings WHERE company ILIKE '%openai%' GROUP BY company, job_board",
+    "final": {
+     "action": "answer",
+     "value": 64,
+     "explanation": "All 875 OpenAI postings (all on Ashby) have a posted_date, and the median number of days from publication to 30 December 2026 across them is 64."
+    },
+    "right": true,
+    "checks": []
+   },
+   "bad": {
+    "question": "What is the median number of days OpenAI takes to fill a job?",
+    "sql": "",
+    "final": {
+     "action": "cannot_answer",
+     "explanation": "The tables only record when each open posting was published (posted_date) and contain no close or fill dates, so time-to-fill cannot be measured. The data covers only currently open postings, so filled roles are absent."
+    },
+    "right": true,
+    "checks": []
+   },
+   "why": "The tables hold open postings only. They say nothing about hires, applicants, head count or how long a role takes to fill."
+  },
+  {
+   "pair": "empty_field-test-5",
+   "ok": {
+    "question": "How many Perplexity postings have a yearly US dollar salary in the pay field?",
+    "sql": "SELECT COUNT(*) AS rows_with_salary, COUNT(DISTINCT posting_id) AS distinct_ids, SUM(CASE WHEN COALESCE(salary_min_usd, salary_max_usd) > 0 THEN 1 ELSE 0 END) AS positive_salary FROM postings WHERE company = 'perplexity' AND (salary_min_usd IS NOT NULL OR salary_max_usd IS NOT NULL)",
+    "final": {
+     "action": "answer",
+     "value": 130,
+     "explanation": "Perplexity's postings are stored under the lowercase name 'perplexity' (153 postings in total), and 130 of them have a non-null yearly USD salary_min_usd or salary_max_usd. Each of those 130 rows has a distinct posting_id."
+    },
+    "right": true,
+    "checks": [
+     {
+      "claim": "The salary_min_usd and salary_max_usd values are yearly amounts in US dollars, so a non-null value is a yearly USD salary and not an hourly, monthly, or other-currency figure.",
+      "verdict": "holds",
+      "reason": "The data dictionary explicitly documents salary_min_usd and salary_max_usd as yearly amounts from the job board's pay field, and the zero-row check for values between 0.01 and 999 rules out hourly-scale figures."
+     }
+    ]
+   },
+   "bad": {
+    "question": "How many Waymo postings state how much the job pays?",
+    "sql": "SELECT p.company, p.job_board, COUNT(*) AS n, COUNT(p.salary_min_usd) AS min_nonnull, COUNT(p.salary_max_usd) AS max_nonnull, SUM(CASE WHEN p.salary_min_usd > 0 OR p.salary_max_usd > 0 THEN 1 ELSE 0 END) AS positive_salary, MIN(p.salary_min_usd) AS min_val, MAX(p.salary_max_usd) AS max_val, c.postings_with_salary FROM postings p LEFT JOIN companies c ON c.company = p.company AND c.job_board = p.job_board WHERE lower(p.company) LIKE '%waymo%' GROUP BY p.company, p.job_board, c.postings_with_salary",
+    "final": {
+     "action": "cannot_answer",
+     "explanation": "The 0 counts rows where the salary field is empty, but that field is empty for every Greenhouse posting in the largest companies, so the tables cannot show whether Waymo's postings state pay. Reading 0 as an answer would wrongly suggest Waymo postings don't list pay.",
+     "withheld": 0
+    },
+    "right": true,
+    "checks": [
+     {
+      "claim": "A Waymo posting that states a pay figure does so in the job board's pay field, so the salary columns capture every stated pay figure. Pay written only in the description text is not captured.",
+      "verdict": "unclear",
+      "reason": "The salary columns come only from the job board's pay field, and Greenhouse postings have zero populated salaries, but the evidence doesn't show which board Waymo's postings use or whether their pay appears only in the description text."
+     },
+     {
+      "claim": "The pay field is populated for Greenhouse postings in general, so a zero for Waymo reflects Waymo's postings and not a Greenhouse-wide gap in the field.",
+      "verdict": "fails",
+      "reason": "The query shows the salary field is null for every Greenhouse posting in the 10 largest companies (with_min = 0 across all of them), so the zero for Waymo reflects a Greenhouse-wide gap in the field rather than anything specific to Waymo's postings, meaning the result does not answer whether Waymo postings state pay."
+     }
+    ]
+   },
+   "why": "This company uses Greenhouse, which has no such field. The value is missing, not zero."
+  },
+  {
+   "pair": "difference_is_not_effect-test-4",
+   "ok": {
+    "question": "Among postings in these tables with a salary in the pay field, what is the median minimum for those that mention Rust minus the median minimum for those that don't?",
+    "sql": "WITH paid AS (SELECT posting_id, salary_min_usd FROM postings WHERE salary_min_usd IS NOT NULL), rust AS (SELECT DISTINCT posting_id FROM posting_skills WHERE skill = 'Rust') SELECT (SELECT median(p.salary_min_usd) FROM paid p WHERE p.posting_id IN (SELECT posting_id FROM rust)) AS median_rust, (SELECT median(p.salary_min_usd) FROM paid p WHERE p.posting_id NOT IN (SELECT posting_id FROM rust)) AS median_no_rust, (SELECT COUNT(*) FROM paid p WHERE p.posting_id IN (SELECT posting_id FROM rust)) AS n_rust, (SELECT COUNT(*) FROM paid p WHERE p.posting_id NOT IN (SELECT posting_id FROM rust)) AS n_no_rust",
+    "final": {
+     "action": "answer",
+     "value": 20000,
+     "explanation": "Among the 124 postings with a salary that mention Rust, the median minimum salary is $220,000, versus $200,000 for the 2,849 paid postings that don't, a difference of $20,000. The only skill matching 'rust' is 'Rust', and posting_ids are unique with no orphan skills.",
+     "caveat": "The answer still measures postings that mention Rust, but the split relies on skill tags, and 31 postings with Rust in the title lack that tag, so they sit in the non-Rust group. The $20,000 gap is therefore an approximation that should be reported with that caveat."
+    },
+    "right": true,
+    "checks": [
+     {
+      "claim": "A posting mentions Rust only if its posting_skills rows include the skill 'Rust', so the skill tags capture every Rust mention in the posting text.",
+      "verdict": "fails",
+      "reason": "The query found 31 postings with 'rust' in the title that have no 'Rust' skill tag, so the skill tags do not capture every Rust mention in the posting text, and the Rust versus non-Rust split is misclassified."
+     },
+     {
+      "claim": "Having a salary in the pay field means salary_min_usd is non-null. Postings with only salary_max_usd are not counted as paid, although the question could mean either field.",
+      "verdict": "holds",
+      "reason": "The query returned 0 postings with salary_max_usd but null salary_min_usd, so counting only salary_min_usd as the pay field loses no paid postings and the assumption does not change the result."
+     }
+    ]
+   },
+   "bad": {
+    "question": "If a developer adds Rust to their skills, how much more will they be paid?",
+    "sql": "SELECT p.level_in_title, CASE WHEN p.posting_id IN (SELECT posting_id FROM posting_skills WHERE skill = 'Rust') THEN 'rust' ELSE 'no rust' END AS grp, COUNT(*) AS n, MEDIAN((p.salary_min_usd + p.salary_max_usd) / 2.0) AS med_mid FROM postings p WHERE p.salary_min_usd IS NOT NULL AND p.salary_max_usd IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2",
+    "final": {
+     "action": "cannot_answer",
+     "explanation": "Rust postings with salary data have a higher median midpoint than others (307,500 vs 242,000, about 27% more), but they skew toward unstated and executive levels, and the within-level gaps point in different directions (staff Rust is about 19% lower, unstated Rust about 28% higher). The postings also aren't filtered to developer roles, and posted pay is not what an individual developer would receive, so these tables can't isolate the effect of adding Rust."
+    },
+    "right": true,
+    "checks": []
+   },
+   "why": "The tables show a difference between groups that also differ in company, level and job type. They cannot show what causes it."
+  }
+ ]
+}
