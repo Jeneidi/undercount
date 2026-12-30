@@ -1,0 +1,10 @@
+name: undercount
+version: "1.0"
+profile: undercount
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+models:
+  undercount:
+    staging: {+materialized: view}
+    marts: {+materialized: table}

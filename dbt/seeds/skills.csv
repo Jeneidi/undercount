@@ -1,0 +1,41 @@
+skill,hint,pattern
+Python,python,\bpython\b
+SQL,sql,\bsql\b
+Java,java,\bjava\b
+JavaScript,javascript,\bjavascript\b
+TypeScript,typescript,\btypescript\b
+C++,c+,\bc\+\+
+Rust,rust,\brust\b
+React,react,\breact(\.js|js)?\b
+Kubernetes,,\b(kubernetes|k8s)\b
+Docker,docker,\bdocker\b
+AWS,,\b(aws|amazon web services)\b
+GCP,,\b(gcp|google cloud)\b
+Azure,azure,\bazure\b
+Terraform,terraform,\bterraform\b
+Spark,spark,\b(apache spark|pyspark|spark)\b
+Airflow,airflow,\bairflow\b
+dbt,dbt,\bdbt\b
+Snowflake,snowflake,\bsnowflake\b
+Databricks,databricks,\bdatabricks\b
+Kafka,kafka,\bkafka\b
+PostgreSQL,postgres,\b(postgres|postgresql)\b
+Tableau,tableau,\btableau\b
+Looker,looker,\blooker\b
+Power BI,power,\bpower ?bi\b
+Excel,excel,\b(microsoft|ms|advanced) excel\b
+Salesforce,salesforce,\bsalesforce\b
+PyTorch,pytorch,\bpytorch\b
+TensorFlow,tensorflow,\btensorflow\b
+JAX,jax,\bjax\b
+CUDA,cuda,\bcuda\b
+LangChain,langchain,\blangchain\b
+LangGraph,langgraph,\blanggraph\b
+LlamaIndex,llama,\bllama ?index\b
+Hugging Face,hugging,\bhugging ?face\b
+RAG,,\b(rag|retrieval[- ]augmented)\b
+Fine-tuning,fine,\bfine[- ]?tun(e|ed|ing)\b
+Reinforcement learning,,\b(reinforcement learning|rlhf)\b
+Prompt engineering,prompt engineering,\bprompt engineering\b
+Evals,evals,\bevals\b
+MCP,,\b(model context protocol|mcp)\b

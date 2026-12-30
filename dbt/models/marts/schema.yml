@@ -1,0 +1,15 @@
+version: 2
+models:
+  - name: postings
+    columns:
+      - {name: posting_id, data_tests: [unique, not_null]}
+      - {name: company, data_tests: [not_null]}
+      - {name: posted_date, data_tests: [not_null]}
+      - {name: level_in_title, data_tests: [{accepted_values: {arguments: {values: [intern, early career, executive, staff, senior, manager, unstated]}}}]}
+  - name: posting_skills
+    columns:
+      - {name: posting_id, data_tests: [not_null, {relationships: {arguments: {to: ref('postings'), field: posting_id}}}]}
+      - {name: skill, data_tests: [not_null]}
+  - name: companies
+    columns:
+      - {name: company, data_tests: [unique, not_null]}

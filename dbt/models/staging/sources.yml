@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: raw
+    meta: {external_location: "read_parquet('{{ env_var(\"UNDERCOUNT_RAW\", \"../data/raw\") }}/*.parquet')"}
+    tables:
+      - name: snapshots
+        description: One row per open posting per daily snapshot, straight from the public job-board APIs.

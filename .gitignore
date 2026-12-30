@@ -1,0 +1,14 @@
+data/raw/
+data/*.duckdb*
+.venv/
+__pycache__/
+*.log
+target/
+dbt_packages/
+logs/
+.env
+data/threads.sqlite
+*.egg-info/
+bench/results/dev-*.jsonl
+.vercel/
+.pytest_cache/

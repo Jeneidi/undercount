@@ -1,0 +1,4 @@
+undercount:
+  target: local
+  outputs:
+    local: {type: duckdb, path: "{{ env_var('UNDERCOUNT_DB', '../data/undercount.duckdb') }}", threads: 4}
