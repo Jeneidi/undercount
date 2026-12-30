@@ -104,23 +104,24 @@
 
     <section class="section band" id="results" aria-labelledby="results-title">
       <div class="wrap">
-        <h2 id="results-title" class="h2">Checking first works better</h2>
-        <p class="lead">I tested it on 56 pairs of questions like the ones above. A pair only counts if the AI answers the good question correctly and declines the trap. These are the pairs it got right, with only short notes about the data.</p>
+        <h2 id="results-title" class="h2">A small AI got nearly three times better</h2>
+        <p class="lead">I tested it on 56 pairs of questions like the ones above. A pair only counts if the AI answers the good question correctly and declines the trap. These are the pairs a small, free AI got right, with full notes about what the data is missing.</p>
         <div class="stats">
-          <div class="stat"><b>53%</b><span>an AI that just searches and answers</span></div>
-          <div class="stat"><b>76%</b><span>the same AI, told to check that the data supports the answer</span></div>
-          <div class="stat"><b>84%</b><span>the same AI with Undercount's separate check</span></div>
+          <div class="stat"><b>12%</b><span>when it just searches and answers</span></div>
+          <div class="stat"><b>18%</b><span>when it is also told to check that the data supports the answer</span></div>
+          <div class="stat"><b>54%</b><span>with Undercount's separate check</span></div>
         </div>
       </div>
     </section>
 
     <section class="section wrap" id="lesson" aria-labelledby="lesson-title">
       <div class="split">
-        <h2 id="lesson-title" class="h2">Good notes helped even more</h2>
+        <h2 id="lesson-title" class="h2">A stronger AI needs it less</h2>
         <div>
-          <p class="prose">When I gave the AI full notes about what the data is missing, a careful instruction alone got 95% of the pairs right. With the separate check it was 98%.</p>
-          <p class="prose">Asking the AI to review its own work twice also did well: 83% with short notes. That is too close to 84% to call a winner, but it read almost twice as much text to get there.</p>
-          <p class="prose">So the cheapest fix comes first: write down what your data cannot tell you.</p>
+          <p class="prose">Claude Haiku 5.5 is a stronger AI. With only short notes it got 53% of the pairs right on its own, 76% when told to be careful, and 84% with Undercount.</p>
+          <p class="prose">With full notes, being told to be careful was enough for 95%. Undercount got 98%.</p>
+          <p class="prose">The check is not free. It made the small AI hold back some good answers too: it got 82% of the good questions right, down from 95%.</p>
+          <p class="prose">So start with the cheap fixes. Write down what your data cannot tell you, and tell the AI what to check. If it still falls for the traps, add a separate check.</p>
         </div>
       </div>
     </section>
@@ -129,7 +130,7 @@
       <div class="split">
         <div>
           <h2 id="how-title" class="h2">How it works</h2>
-          <p class="prose">One AI finds the number. A second one, which has not seen the first one's reasoning, asks what would have to be true for that number to be the answer.</p>
+          <p class="prose">One AI finds the number. A second one, which sees the searches and the answer but not the rest of the conversation, asks what would have to be true for that number to be the answer.</p>
         </div>
         <ol class="steps">
           <li><div><b>Collect the postings</b><p>A program reads the public job boards of 101 companies, cleans the data and tests it. It is set to run every day, so later versions can see which jobs closed.</p></div></li>
@@ -160,19 +161,20 @@
       <table>
         <thead><tr><th scope="col">Paired accuracy (95% interval)</th><th scope="col">Haiku 5.5, short notes</th><th scope="col">Haiku 5.5, full notes</th><th scope="col">gpt-oss-20b, short notes</th><th scope="col">gpt-oss-20b, full notes</th></tr></thead>
         <tbody>
-          <tr><td>SQL loop</td><td>53.0 (41.1 to 64.9)</td><td>78.6 (67.9 to 89.3)</td><td>@@loop-short@@</td><td>@@loop-full@@</td></tr>
-          <tr><td>Loop with a warning</td><td>76.2 (65.5 to 85.7)</td><td>94.6 (87.5 to 100)</td><td>@@warned-short@@</td><td>@@warned-full@@</td></tr>
-          <tr><td>Warning, two self-reviews</td><td>82.7 (73.8 to 91.1)</td><td>98.2 (94.6 to 100)</td><td>@@recheck-short@@</td><td>@@recheck-full@@</td></tr>
-          <tr><td><strong>Warning, audit (Undercount)</strong></td><td>83.9 (76.8 to 91.1)</td><td>98.2 (94.6 to 100)</td><td>@@audit-short@@</td><td>@@audit-full@@</td></tr>
+          <tr><td>SQL loop</td><td>53.0 (41.1 to 64.9)</td><td>78.6 (67.9 to 89.3)</td><td>8.3 (3.6 to 13.7)</td><td>11.9 (5.4 to 19.6)</td></tr>
+          <tr><td>Loop with a warning</td><td>76.2 (65.5 to 85.7)</td><td>94.6 (87.5 to 100)</td><td>17.9 (10.1 to 26.8)</td><td>18.5 (10.7 to 26.8)</td></tr>
+          <tr><td>Warning, audit's checklist (added later)</td><td>81.0 (71.4 to 89.9)</td><td>91.1 (82.1 to 98.2)</td><td>14.9 (7.1 to 23.2)</td><td>19.6 (11.3 to 28.6)</td></tr>
+          <tr><td>Warning, two self-reviews</td><td>82.7 (73.8 to 91.1)</td><td>98.2 (94.6 to 100)</td><td>19.6 (11.3 to 29.2)</td><td>20.8 (11.3 to 31.0)</td></tr>
+          <tr><td><strong>Warning, audit (Undercount)</strong></td><td>83.9 (76.8 to 91.1)</td><td>98.2 (94.6 to 100)</td><td>25.6 (17.9 to 33.9)</td><td>53.6 (45.2 to 61.9)</td></tr>
         </tbody>
       </table>
       </div>
       <div class="cards">
-        <div class="card"><p>Main planned comparison, Haiku with short notes: audit minus warning, 7.7 points (1.8 to 14.3). Audit minus self-review: 1.2 (-4.8 to 7.1), not shown. On the four trap families never used while building, audit minus warning is 4.2 (-3.1 to 12.5), not shown.</p></div>
-        <div class="card"><p>@@GPTCARD@@</p></div>
-        <div class="card"><p>The agent is a LangGraph graph: a SQL loop, a comparison step that has not seen the conversation, checks that fan out in parallel, and a final ruling. State is saved after each step. The SQL is read only and limited to three tables.</p></div>
+        <div class="card"><p>Main planned comparison, Haiku with short notes: audit minus warning, 7.7 points (1.8 to 14.3). Audit minus self-review: 1.2 (-4.8 to 7.1), not shown. On the four trap families never used while building, audit minus warning is 4.2 (-3.1 to 12.5), not shown. Resampling the 7 trap families instead of the pairs, the main result is -0.6 to 16.1.</p></div>
+        <div class="card"><p>gpt-oss-20b with full notes: audit minus warning is 35.1 points (25.0 to 45.2), and 35.4 on the trap families never used while building. The share of good questions answered fell from 95.2 to 81.5. With short notes the lead was not shown: 7.7 (-0.6 to 16.1). This is its second run. The first was spoiled by how I asked it for queries, and both are published.</p></div>
+        <div class="card"><p>The agent is a LangGraph graph: a SQL loop, a comparison step that sees only the last queries, the answer and its explanation, checks that fan out in parallel, and a final ruling. State is saved after each step. The SQL runs on a copy of three tables in memory, with no files and no network.</p></div>
         <div class="card"><p>The pipeline reads the public feeds of Greenhouse, Ashby and Lever, stores Parquet, and builds the tables with dbt and DuckDB. 12 data tests run on every build. 14,752 postings from 101 companies on 30 December 2026.</p></div>
-        <div class="card"><p>I wrote the questions. Two fresh Claude Opus 5.6 sessions labelled all of them without the key and agreed with every label. The first missed a flaw that I found and fixed before the test. The plan was committed before the first test run, and lists every change since.</p></div>
+        <div class="card"><p>I wrote the questions. Two fresh Claude Opus 5.6 sessions labelled all of them without the key and agreed with every label. The first missed a flaw that I fixed before the test, and three questions were reworded after the second. A rule that only looks for the word "posting" gets 41 of 56 pairs, so the wording gives some of it away. The plan was committed before the first test run, and lists every change since.</p></div>
         <div class="card"><p>Related work: AgentAbstain introduced paired scoring for knowing when not to act, and TrustDABench tests refusing when the data has no path to an answer. Here the traps come from how real data was collected.</p></div>
       </div>
     </section>

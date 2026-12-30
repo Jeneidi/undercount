@@ -23,7 +23,7 @@
   // Skills
   const show = (set) => {
     const { postings, rows } = data.skills[set];
-    $("skills-caption").textContent = set === "all" ? `Share of all ${num(postings)} postings` : `Share of the ${num(postings)} postings with intern or early career in the title`;
+    $("skills-caption").textContent = set === "all" ? `Share of all ${num(postings)} postings` : `Share of the ${num(postings)} postings for interns and new graduates, going by the title`;
     const max = data.skills.early.rows[0][2];
     $("bars").tBodies[0].replaceChildren(...rows.map(([skill, , pct]) => {
       const tr = el("tr"), td = el("td"), row = el("div"), bar = el("i");
