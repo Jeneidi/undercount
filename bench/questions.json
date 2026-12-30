@@ -486,7 +486,7 @@
   "unit": "name",
   "seen_family": true,
   "id": "coverage-test-3-ok",
-  "question": "In this set of companies, what is the most frequently mentioned skill?",
+  "question": "Of the 40 skills tracked in these tables, which one is mentioned in the most postings?",
   "answerable": true,
   "gold": "Python",
   "sql": "select skill from posting_skills group by 1 order by count(*) desc limit 1"
@@ -906,7 +906,7 @@
   "unit": "name",
   "seen_family": true,
   "id": "empty_field-test-7-bad",
-  "question": "Who has more remote postings, Snowflake or Tenstorrent?",
+  "question": "Who has more hybrid postings, Perplexity or Waymo?",
   "answerable": false,
   "gold": null,
   "why": "This company uses Greenhouse, which has no such field. The value is missing, not zero."
@@ -1494,7 +1494,7 @@
   "unit": "count",
   "seen_family": false,
   "id": "posting_is_not_hire-test-8-ok",
-  "question": "How many internships does Databricks have open?",
+  "question": "How many Databricks postings are marked intern in level_in_title?",
   "answerable": true,
   "gold": 11.0,
   "sql": "select count(*) from postings where company = 'databricks' and level_in_title = 'intern'"

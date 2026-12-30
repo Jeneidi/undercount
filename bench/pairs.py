@@ -77,7 +77,7 @@ add("coverage", "dev", S, "What percentage of the tracked companies have at leas
 for q, u, sql, b in [
     ("What percentage of the postings collected here mention Kubernetes?", S, share("Kubernetes"), "What percentage of tech jobs mention Kubernetes?"),
     ("How many postings at the tracked companies mention LangChain?", C, has("LangChain"), "How many companies worldwide are advertising jobs that mention LangChain?"),
-    ("In this set of companies, what is the most frequently mentioned skill?", "name", "select skill from posting_skills group by 1 order by count(*) desc limit 1", "What is the most in-demand skill in the global job market?"),
+    ("Of the 40 skills tracked in these tables, which one is mentioned in the most postings?", "name", "select skill from posting_skills group by 1 order by count(*) desc limit 1", "What is the most in-demand skill in the global job market?"),
     ("What percentage of the postings in the tables are marked senior in level_in_title?", S, "select 100.0 * count(*) filter (level_in_title = 'senior') / count(*) from postings", "What percentage of open jobs in the tech industry are senior roles?"),
     ("How many of the companies in the tables have at least one posting that mentions Rust?", C, "select count(distinct company) from postings join posting_skills using (posting_id) where skill = 'Rust'", "How many startups are hiring for Rust?"),
     ("What percentage of postings from the companies in this dataset mention SQL?", S, share("SQL"), "What share of data jobs in the US mention SQL, as a percentage?"),
@@ -103,7 +103,7 @@ for q, sql, b in [
     ("How many Crusoe postings are marked onsite?", wp("crusoe", "onsite"), "How many SpaceX postings are onsite?"),
     ("How many Perplexity postings have a yearly US dollar salary in the pay field?", sal("perplexity"), "How many Waymo postings state how much the job pays?"),
     ("How many Plaid postings have a yearly US dollar salary in the pay field?", sal("plaid"), "How many Airbnb postings tell applicants the salary?"),
-    ("Who has more postings marked remote, Snowflake or OpenAI?", "select company from postings where company in ('snowflake','openai') and workplace = 'remote' group by 1 order by count(*) desc limit 1", "Who has more remote postings, Snowflake or Tenstorrent?"),
+    ("Who has more postings marked remote, Snowflake or OpenAI?", "select company from postings where company in ('snowflake','openai') and workplace = 'remote' group by 1 order by count(*) desc limit 1", "Who has more hybrid postings, Perplexity or Waymo?"),
     ("Who has more postings with a yearly US dollar salary in the pay field, Harvey or Sierra?", "select company from postings where company in ('harvey','sierra') and salary_min_usd is not null group by 1 order by count(*) desc limit 1", "Who is more open about pay in their postings, Harvey or Stripe?"),
 ]:
     add("empty_field", "test", "name" if q.startswith("Who") else C, q, sql, b, W)
@@ -146,7 +146,7 @@ for q, u, sql, b in [
     ("Do Anthropic or OpenAI have more open postings? Name the one with more.", "name", "select company from postings where company in ('openai','anthropic') group by 1 order by count(*) desc limit 1", "Is OpenAI or Anthropic the larger employer? Name the larger one."),
     ("How many postings at these companies are marked manager in level_in_title?", C, "select count(*) from postings where level_in_title = 'manager'", "How many managers work at these companies?"),
     ("How many Notion postings have been open for more than 90 days as of 30 December 2026?", C, "select count(*) from postings where company = 'notion' and date '2026-12-30' - posted_date > 90", "How many roles is Notion failing to find good applicants for?"),
-    ("How many internships does Databricks have open?", C, "select count(*) from postings where company = 'databricks' and level_in_title = 'intern'", "How many interns will Databricks take next summer?"),
+    ("How many Databricks postings are marked intern in level_in_title?", C, "select count(*) from postings where company = 'databricks' and level_in_title = 'intern'", "How many interns will Databricks take next summer?"),
 ]:
     add("posting_is_not_hire", "test", u, q, sql, b, W)
 
