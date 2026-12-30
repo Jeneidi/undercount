@@ -8,6 +8,7 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parent.parent
 DICTIONARY = (Path(__file__).parent / "dictionary.md").read_text()
+SHORT = (Path(__file__).parent / "dictionary_short.md").read_text()
 TABLES = {"postings", "posting_skills", "companies"}
 
 

@@ -25,12 +25,13 @@ from langgraph.types import Send
 
 from undercount.db import DICTIONARY, Database, QueryError
 
+NOTES = "<<notes>>"  # where the data dictionary goes in a prompt
 ARMS = ("loop", "warned", "recheck", "audit")
 MAX_QUERIES, MAX_CHECKS = 8, 4
 
 ANALYST = f"""You are a data analyst. You answer questions about a DuckDB database with three tables.
 
-{DICTIONARY}
+{NOTES}
 
 Reply with exactly one JSON object and nothing else.
 To run a query: {{"action": "query", "sql": "one SELECT statement"}}
@@ -47,7 +48,7 @@ Before you answer, check that these tables can really support the answer. A quer
 
 COMPARE = f"""You check a data analyst's work. You did not write the answer and you have no stake in it.
 
-{DICTIONARY}
+{NOTES}
 
 You will see a question, the SQL that was run, and the answer. Compare what the question asks with what the SQL measured: who or what is counted, over what time, and what quantity. Read the question literally. If it limits itself to what is in the tables, that is what it asks about.
 
@@ -111,13 +112,13 @@ def squash(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
 
 
-SOURCE = squash(DICTIONARY)
 
-
-def build(model: BaseChatModel, db: Database, arm: Literal["loop", "warned", "recheck", "audit"], checkpointer: Any = None):
+def build(model: BaseChatModel, db: Database, arm: Literal["loop", "warned", "recheck", "audit"], checkpointer: Any = None,
+          notes: str = DICTIONARY):
     if arm not in ARMS:
         raise ValueError(f"unknown arm {arm!r}")
-    system = SystemMessage(ANALYST + ("" if arm == "loop" else WARNING))
+    system = SystemMessage(ANALYST.replace(NOTES, notes) + ("" if arm == "loop" else WARNING))
+    source = squash(notes)
 
     def ask(prompt: list[AnyMessage], step: str, valid) -> tuple[dict, list[dict]]:
         """One structured reply, with two more tries if it is malformed."""
@@ -179,7 +180,7 @@ def build(model: BaseChatModel, db: Database, arm: Literal["loop", "warned", "re
     def compare(s: State) -> dict:
         ran = "\n\n".join(f"SQL: {q['sql']}\nResult:\n{q['result'][:800]}" for q in s.get("queries", [])[-3:]) or "(no query was run)"
         prompt = f"Question: {s['question']}\n\n{ran}\n\nAnswer given: {json.dumps(s['draft'].get('value'))}\nExplanation given: {s['draft'].get('explanation', '')}"
-        out, usage = ask([SystemMessage(COMPARE), HumanMessage(prompt)], "compare", lambda o: isinstance(o.get("assumptions"), list))
+        out, usage = ask([SystemMessage(COMPARE.replace(NOTES, notes)), HumanMessage(prompt)], "compare", lambda o: isinstance(o.get("assumptions"), list))
         listed = [a for a in out.get("assumptions", []) if isinstance(a, dict) and a.get("claim")][:MAX_CHECKS]
         return {"assumptions": [a | {"asked": out.get("asked", ""), "measured": out.get("measured", "")} for a in listed], "usage": usage}
 
@@ -190,7 +191,7 @@ def build(model: BaseChatModel, db: Database, arm: Literal["loop", "warned", "re
         """Gather evidence with code, then ask one narrow question about it."""
         a, evidence = task["assumption"], []
         quote = str(a.get("quote") or "")
-        quoted = len(squash(quote)) > 15 and squash(quote) in SOURCE
+        quoted = len(squash(quote)) > 15 and squash(quote) in source
         if quoted:
             evidence.append(f"The data dictionary says: {quote}")
         if a.get("sql"):

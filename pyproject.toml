@@ -11,6 +11,9 @@ dev = ["pytest>=9"]
 [tool.uv]
 exclude-newer = "2026-12-23T00:00:00Z"
 
+[tool.setuptools.package-data]
+undercount = ["*.md"]
+
 [tool.setuptools]
 packages = ["undercount"]
 

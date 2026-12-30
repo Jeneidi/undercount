@@ -12,3 +12,4 @@ data/threads.sqlite
 bench/results/dev-*.jsonl
 .vercel/
 .pytest_cache/
+dbt/.user.yml
